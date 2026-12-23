@@ -1,5 +1,6 @@
 import { CardPreviewFromId } from '../editor/CardPreview'
 import { PreviewLeaderArt } from '../components/PreviewLeaderArt'
+import { metaSnapshot } from '../data/metaLeaders'
 import type { MuGuide } from './model'
 
 type Props = {
@@ -8,6 +9,7 @@ type Props = {
 
 export function MuGuideBoard({ data }: Props) {
   const title = data.title.trim() || 'MU Guide'
+  const hasMetaMatchup = data.matchups.some((m) => m.metaSharePct != null)
 
   return (
     <div className="mu-guide-board">
@@ -25,6 +27,13 @@ export function MuGuideBoard({ data }: Props) {
           ) : null}
         </div>
       </header>
+
+      {hasMetaMatchup ? (
+        <p className="mu-guide-board__meta-kicker">
+          This week's meta · as of {metaSnapshot.asOf} · {metaSnapshot.source} — gameplans
+          marked with a meta share are AI-drafted, verify before relying on them.
+        </p>
+      ) : null}
 
       {data.matchups.length === 0 ? (
         <p className="mu-guide-board__empty">No matchups added yet.</p>
@@ -44,6 +53,11 @@ export function MuGuideBoard({ data }: Props) {
                     <div className="mu-guide-board__vs-art mu-guide-board__vs-art--empty" />
                   )}
                   <h3 className="mu-guide-board__vs-name">VS {vsName}</h3>
+                  {m.metaSharePct != null ? (
+                    <span className="mu-guide-board__meta-badge">
+                      {m.metaSharePct.toFixed(1)}% meta
+                    </span>
+                  ) : null}
                 </div>
 
                 <div className="mu-guide-board__body">

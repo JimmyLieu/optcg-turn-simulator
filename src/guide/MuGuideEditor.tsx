@@ -1,8 +1,11 @@
 import { CardPickField } from '../editor/CardPickField'
 import type { OptcgCardRow } from '../lib/optcgApi'
+import { metaGameplans } from '../data/metaGameplans'
+import { metaSnapshot } from '../data/metaLeaders'
 import { LeaderNameField } from './LeaderNameField'
 import {
   createEmptyMatchup,
+  createMatchupId,
   defaultGuideTitle,
   type MuGuide,
   type MuGuideMatchup,
@@ -54,6 +57,24 @@ export function MuGuideEditor({ value, onChange }: Props) {
     })
   }
 
+  const loadThisWeeksMeta = () => {
+    if (!value.myLeaderId) return
+    if (value.matchups.length > 0) {
+      const ok = window.confirm('Replace your current matchups with this week\'s top 5 meta leaders?')
+      if (!ok) return
+    }
+    const gameplans = metaGameplans[value.myLeaderId.toUpperCase()] ?? {}
+    const matchups: MuGuideMatchup[] = metaSnapshot.leaders.map((leader) => ({
+      id: createMatchupId(),
+      vsLeaderId: leader.leaderCardId,
+      vsLeaderName: leader.name,
+      keyCardIds: [],
+      gameplan: gameplans[leader.leaderCardId] ?? '',
+      metaSharePct: leader.metaSharePct,
+    }))
+    onChange({ ...value, matchups })
+  }
+
   return (
     <div className="app-page mu-guide-editor">
       <section className="mu-editor__section">
@@ -90,19 +111,35 @@ export function MuGuideEditor({ value, onChange }: Props) {
       <section className="mu-editor__section">
         <div className="mu-guide-editor__section-head">
           <h2 className="mu-editor__h">Matchups</h2>
-          <button
-            type="button"
-            className="mu-editor__btn mu-editor__btn--primary"
-            disabled={!value.myLeaderId}
-            onClick={addMatchup}
-          >
-            Add matchup
-          </button>
+          <div className="mu-guide-editor__section-actions">
+            <button
+              type="button"
+              className="mu-editor__btn"
+              disabled={!value.myLeaderId}
+              onClick={loadThisWeeksMeta}
+            >
+              Load this week's meta
+            </button>
+            <button
+              type="button"
+              className="mu-editor__btn mu-editor__btn--primary"
+              disabled={!value.myLeaderId}
+              onClick={addMatchup}
+            >
+              Add matchup
+            </button>
+          </div>
         </div>
         {!value.myLeaderId ? (
           <p className="mu-editor__hint">Pick your leader first, then add VS matchups.</p>
         ) : value.matchups.length === 0 ? (
           <p className="mu-editor__hint">No matchups yet. Add one for each opponent you care about.</p>
+        ) : null}
+        {value.myLeaderId ? (
+          <p className="mu-editor__hint">
+            Seeds this week's top 5 leaders (as of {metaSnapshot.asOf}). Gameplans are
+            AI-drafted — check and edit them.
+          </p>
         ) : null}
 
         <div className="mu-guide-editor__list">

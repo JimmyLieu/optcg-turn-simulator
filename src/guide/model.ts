@@ -4,6 +4,8 @@ export type MuGuideMatchup = {
   vsLeaderName: string
   keyCardIds: string[]
   gameplan: string
+  /** Tournament meta share, when this matchup was seeded from "Load this week's meta". */
+  metaSharePct?: number
 }
 
 export type MuGuide = {
