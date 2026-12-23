@@ -9,6 +9,12 @@ const mediaProxy = {
     changeOrigin: true,
     rewrite: (p: string) => p.replace(/^\/optcg-media/, '/media'),
   },
+  // Official card list images (current card data, via punk-records).
+  '/optcg-official': {
+    target: 'https://en.onepiece-cardgame.com',
+    changeOrigin: true,
+    rewrite: (p: string) => p.replace(/^\/optcg-official/, '/images'),
+  },
 } as const
 
 // https://vite.dev/config/

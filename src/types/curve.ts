@@ -4,7 +4,7 @@ export type { DeckColor, DeckColors } from '../lib/deckColors'
 
 /**
  * Card slot in the curve. `id` is the English `card_set_id` (e.g. OP01-001, ST01-012)
- * as used by https://optcgapi.com — images and names load from there unless overridden.
+ * as in src/data/cards.json (from punk-records) — images and names load from there unless overridden.
  */
 export type CardRef = {
   id: string

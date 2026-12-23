@@ -5,6 +5,10 @@
       "source": "/optcg-media/:path*",
       "destination": "https://optcgapi.com/media/:path*"
     },
+    {
+      "source": "/optcg-official/:path*",
+      "destination": "https://en.onepiece-cardgame.com/images/:path*"
+    },
 {
       "source": "/(.*)",
       "destination": "/index.html"
