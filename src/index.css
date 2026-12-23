@@ -1,30 +1,44 @@
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Instrument+Serif:ital@0;1&family=Libre+Baskerville:wght@700&family=Outfit:wght@400;500;600;700&family=Work+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700;800&display=swap');
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 
-  /* Timeless gray: mist · graphite · slate · burgundy */
-  --bg-deep: #f6f6f5;
-  --bg-elevated: #eeeeed;
-  --bg-surface: #e6e6e4;
-  --bg-inset: #fafafa;
-  --text: #1c1c1b;
-  --text-soft: rgba(28, 28, 27, 0.72);
-  --muted: #6a6a68;
-  --border: rgba(28, 28, 27, 0.12);
-  --border-strong: rgba(28, 28, 27, 0.22);
-  --spine: #e0e0de;
-  --border-dash: rgba(28, 28, 27, 0.16);
-  --accent: #8c1c1c;
-  --accent-rgb: 140, 28, 28;
-  --accent-soft: #6e1616;
+  /* Tournament dark: warm near-black stone, hairline white borders, one red accent. */
+  --bg-deep: #0c0a09;
+  --bg-elevated: #1c1917;
+  --bg-surface: #292524;
+  --bg-inset: #141210;
+  --text: #fafaf9;
+  --text-soft: rgba(250, 250, 249, 0.78);
+  --muted: #a8a29e;
+  --border: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --spine: #292524;
+  --border-dash: rgba(255, 255, 255, 0.14);
+
+  /* Light-on-dark "primary" (active tabs, main buttons), like a shadcn dark theme. */
+  --primary: #e7e5e4;
+  --primary-fg: #1c1917;
+
+  --accent: #e5484d;
+  --accent-rgb: 229, 72, 77;
+  --accent-soft: #ff6b6f;
   --arrow: var(--accent);
-  --shadow: 0 12px 40px rgba(28, 28, 27, 0.08);
-  --shadow-strong: 0 24px 80px rgba(28, 28, 27, 0.1);
+  --ok: #4ade80;
+  --ok-rgb: 74, 222, 128;
 
-  font-family: 'Work Sans', system-ui, sans-serif;
-  font-size: 15px;
-  line-height: 1.45;
+  /* Channels for translucent tints: ink = text color, panel = raised surface. */
+  --ink-rgb: 250, 250, 249;
+  --panel-rgb: 41, 37, 36;
+
+  --shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  --shadow-strong: 0 24px 80px rgba(0, 0, 0, 0.6);
+  --radius: 0;
+  --font: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.5;
   color: var(--text);
   background: var(--bg-deep);
   font-synthesis: none;
@@ -52,5 +66,10 @@ body {
 h1,
 h2,
 h3 {
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+::selection {
+  background: rgba(var(--accent-rgb), 0.35);
 }

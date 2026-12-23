@@ -12,7 +12,9 @@ import { MuGuideEditor } from './guide/MuGuideEditor'
 import { createNewGuide } from './guide/model'
 import { ReplayView } from './replay/ReplayView'
 import type { ReplaySession } from './replay/model'
-import { downloadMatchupCurvePng } from './lib/exportMatchupPng'
+import { downloadBoardImage } from './lib/exportMatchupPng'
+import { exportCurveImages, type CurveExportOptions } from './lib/exportCurveImages'
+import { ExportImageDialog } from './editor/ExportImageDialog'
 import { useAuth, signOut } from './hooks/useAuth'
 import { insertMatchupReport, updateMatchupReport } from './lib/matchupReports'
 import { isSupabaseConfigured } from './lib/supabaseClient'
@@ -38,7 +40,7 @@ function App() {
   const [guide, setGuide] = useState(createNewGuide)
   const [replaySession, setReplaySession] = useState<ReplaySession | null>(null)
   const [replayFrameIndex, setReplayFrameIndex] = useState(0)
-  const [exporting, setExporting] = useState(false)
+  const [exportOpen, setExportOpen] = useState(false)
   const [currentReportId, setCurrentReportId] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [saveMessage, setSaveMessage] = useState<string | null>(null)
@@ -69,24 +71,19 @@ function App() {
     [auth.user],
   )
 
-  const onDownloadPng = async () => {
+  const onExportImage = async (opts: CurveExportOptions) => {
     const el = boardRef.current
     if (!el) return
-    setExporting(true)
-    try {
-      const titleHint =
-        feature === 'guide'
-          ? guide.title.trim() || guide.myLeaderName || 'mu-guide'
-          : editor.title
-      await downloadMatchupCurvePng(el, titleHint, { footerElement: footerRef.current })
-    } catch (e) {
-      console.error(e)
-      window.alert(
-        'Could not create the image. Wait for card art to finish loading, then try again.',
-      )
-    } finally {
-      setExporting(false)
+    if (feature === 'guide') {
+      const name = guide.title.trim() || guide.myLeaderName || 'mu-guide'
+      await downloadBoardImage(el, name, { footerElement: footerRef.current, format: opts.format })
+      return
     }
+    await exportCurveImages(curve, opts, {
+      widthPx: el.clientWidth,
+      footerElement: footerRef.current,
+      filenameBase: editor.title,
+    })
   }
 
   const onSave = async () => {
@@ -260,10 +257,9 @@ function App() {
               <button
                 type="button"
                 className="app-toolbar__download"
-                disabled={exporting}
-                onClick={() => void onDownloadPng()}
+                onClick={() => setExportOpen(true)}
               >
-                {exporting ? 'Saving…' : 'Download PNG'}
+                Download image
               </button>
             ) : null}
 
@@ -346,6 +342,14 @@ function App() {
       )}
 
       <AppFooter ref={footerRef} />
+
+      {exportOpen ? (
+        <ExportImageDialog
+          turnNumbers={feature === 'curve' ? curve.turns.map((r) => r.turn) : undefined}
+          onClose={() => setExportOpen(false)}
+          onExport={onExportImage}
+        />
+      ) : null}
 
       <SignInModal
         open={signInOpen}

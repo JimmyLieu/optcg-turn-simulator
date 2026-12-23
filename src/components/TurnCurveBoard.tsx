@@ -1,7 +1,10 @@
-import type { CSSProperties } from 'react'
+import { createContext, useContext, type CSSProperties } from 'react'
 import type { ActionLine, CardRef, CounterEntry, MatchupCurve, PlayLineItem, TurnRow as TurnRowType, TurnSide } from '../types/curve'
 import { leaderBarStyle } from '../lib/deckTheme'
 import { useOptcgCard } from '../hooks/useOptcgCard'
+
+/** Offscreen export copies need images to load immediately (lazy images never load offscreen). */
+const EagerImagesContext = createContext(false)
 
 function formatPower(raw: string | undefined): string | undefined {
   if (!raw) return undefined
@@ -23,6 +26,7 @@ function LogCard({
     imageUrl: card.imageUrl,
     title: card.title,
   })
+  const eager = useContext(EagerImagesContext)
   const short = displayTitle.replace(/\s+-\s+[A-Z0-9].*$/, '')
   const power = formatPower(displayPower)
 
@@ -39,7 +43,14 @@ function LogCard({
           <span>{card.id}</span>
         </div>
       ) : (
-        <img className="log-card__art" src={displayImageUrl} alt="" width={72} height={100} loading="lazy" />
+        <img
+          className="log-card__art"
+          src={displayImageUrl}
+          alt=""
+          width={72}
+          height={100}
+          loading={eager ? 'eager' : 'lazy'}
+        />
       )}
       {!compact ? (
         <figcaption className="log-card__cap">
@@ -121,15 +132,15 @@ function CombatAction({ line }: { line: ActionLine }) {
 
   return (
     <li className="log-actions__combat-block">
-      {line.counters?.map((counter, i) => (
-        <CounterChip key={`${counter.cardId}-${i}`} counter={counter} />
-      ))}
       <div className="log-actions__combat">
         <span className="log-actions__combat-text">{line.text}</span>
         {outcomeLabel ? (
           <span className={`log-outcome ${outcomeClass}`}>{outcomeLabel}</span>
         ) : null}
       </div>
+      {line.counters?.map((counter, i) => (
+        <CounterChip key={`${counter.cardId}-${i}`} counter={counter} />
+      ))}
     </li>
   )
 }
@@ -222,48 +233,63 @@ function TurnRow({ row }: { row: TurnRowType }) {
   )
 }
 
-export function TurnCurveBoard({ data }: { data: MatchupCurve }) {
+type TurnCurveBoardProps = {
+  data: MatchupCurve
+  /** Tighter export layout: hides hand rows, smaller cards and panels. */
+  compact?: boolean
+  /** Render for image export: eager images, no entrance animations. */
+  forExport?: boolean
+  /** e.g. "Turns 1–10 · 1/3" when an export is split into several images. */
+  partLabel?: string
+}
+
+export function TurnCurveBoard({ data, compact, forExport, partLabel }: TurnCurveBoardProps) {
+  const className = `log-board${compact ? ' log-board--compact' : ''}${forExport ? ' log-board--export' : ''}`
   return (
-    <div className="log-board">
-      <header className="log-board__masthead">
-        <p className="log-board__kicker">Combat curve</p>
-        <h2 className="log-board__title">{data.title}</h2>
-        {data.summary ? <p className="log-board__summary">{data.summary}</p> : null}
-      </header>
+    <EagerImagesContext.Provider value={!!forExport}>
+      <div className={className}>
+        <header className="log-board__masthead">
+          <p className="log-board__kicker">
+            Combat curve{partLabel ? <span className="log-board__part"> · {partLabel}</span> : null}
+          </p>
+          <h2 className="log-board__title">{data.title}</h2>
+          {data.summary ? <p className="log-board__summary">{data.summary}</p> : null}
+        </header>
 
-      <div className="log-board__headers">
-        <div className="log-board__player log-board__player--a" style={leaderBarStyle(data.firstDeck.colors)}>
-          <span className="log-board__lane">01 · First</span>
-          <span className="log-board__player-name">{data.firstDeck.name}</span>
-          <span className="log-board__player-id">{data.firstDeck.subtitle}</span>
+        <div className="log-board__headers">
+          <div className="log-board__player log-board__player--a" style={leaderBarStyle(data.firstDeck.colors)}>
+            <span className="log-board__lane">01 · First</span>
+            <span className="log-board__player-name">{data.firstDeck.name}</span>
+            <span className="log-board__player-id">{data.firstDeck.subtitle}</span>
+          </div>
+          <div className="log-board__vs" aria-hidden="true">
+            <span>vs</span>
+          </div>
+          <div className="log-board__player log-board__player--b" style={leaderBarStyle(data.secondDeck.colors)}>
+            <span className="log-board__lane">02 · Second</span>
+            <span className="log-board__player-name">{data.secondDeck.name}</span>
+            <span className="log-board__player-id">{data.secondDeck.subtitle}</span>
+          </div>
         </div>
-        <div className="log-board__vs" aria-hidden="true">
-          <span>vs</span>
+
+        <div className="log-board__turns">
+          {data.turns.map((row) => (
+            <TurnRow key={row.turn} row={row} />
+          ))}
         </div>
-        <div className="log-board__player log-board__player--b" style={leaderBarStyle(data.secondDeck.colors)}>
-          <span className="log-board__lane">02 · Second</span>
-          <span className="log-board__player-name">{data.secondDeck.name}</span>
-          <span className="log-board__player-id">{data.secondDeck.subtitle}</span>
-        </div>
+
+        <footer className="log-legend">
+          <span>
+            <em>–</em> effect
+          </span>
+          <span>
+            <strong>+</strong> same-turn play
+          </span>
+          <span>
+            <strong>→</strong> put into play
+          </span>
+        </footer>
       </div>
-
-      <div className="log-board__turns">
-        {data.turns.map((row) => (
-          <TurnRow key={row.turn} row={row} />
-        ))}
-      </div>
-
-      <footer className="log-legend">
-        <span>
-          <em>–</em> effect
-        </span>
-        <span>
-          <strong>+</strong> same-turn play
-        </span>
-        <span>
-          <strong>→</strong> put into play
-        </span>
-      </footer>
-    </div>
+    </EagerImagesContext.Provider>
   )
 }
