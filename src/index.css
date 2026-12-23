@@ -35,6 +35,18 @@
   --shadow-strong: 0 24px 80px rgba(0, 0, 0, 0.6);
   --radius: 0;
   --font: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: var(--font);
+  --display-transform: none;
+
+  /* Controls (themes override these; light themes flip them dark). */
+  --primary-hover: #ffffff;
+  --control-bg: rgba(255, 255, 255, 0.03);
+  --control-hover: #34302e;
+  --input-bg: rgba(255, 255, 255, 0.045);
+  --input-border: rgba(255, 255, 255, 0.15);
+  --focus-border: rgba(255, 255, 255, 0.4);
+  --focus-ring: rgba(255, 255, 255, 0.08);
+  --scrollbar: #44403c;
 
   font-family: var(--font);
   font-size: 14px;

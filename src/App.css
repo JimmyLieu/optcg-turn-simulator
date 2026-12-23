@@ -152,7 +152,7 @@
 
 .app-toolbar__feature.is-active .app-toolbar__beta {
   color: var(--primary-fg);
-  border-color: rgba(28, 25, 23, 0.35);
+  border-color: color-mix(in srgb, var(--primary-fg) 35%, transparent);
   background: transparent;
 }
 
@@ -220,8 +220,8 @@
 }
 
 .app-toolbar__download:hover:not(:disabled) {
-  background: #fff;
-  border-color: #fff;
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
 }
 
 .app-toolbar__download:disabled {
@@ -235,7 +235,7 @@
   padding: 8px 14px;
   border-radius: var(--radius);
   border: 1px solid var(--border-strong);
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--control-bg);
   color: var(--text-soft);
   cursor: pointer;
 }
@@ -540,8 +540,8 @@
 
 .mu-import__textarea:focus {
   outline: none;
-  border-color: rgba(255, 255, 255, 0.4);
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
+  border-color: var(--focus-border);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .mu-import__error {
@@ -1036,8 +1036,8 @@
   font-weight: 400;
   padding: 10px 12px;
   border-radius: var(--radius);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid var(--input-border);
+  background: var(--input-bg);
   color: var(--text);
 }
 
@@ -1052,8 +1052,8 @@
 .mu-editor__input:focus,
 .mu-editor__select:focus {
   outline: none;
-  border-color: rgba(255, 255, 255, 0.4);
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
+  border-color: var(--focus-border);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .mu-editor__input--wide {
@@ -1524,7 +1524,7 @@
 
 .mu-editor__btn:hover:not(:disabled) {
   border-color: var(--border-strong);
-  background: #34302e;
+  background: var(--control-hover);
 }
 
 .mu-editor__btn:disabled {
@@ -1540,8 +1540,8 @@
 }
 
 .mu-editor__btn--primary:hover:not(:disabled) {
-  border-color: #fff;
-  background: #fff;
+  border-color: var(--primary-hover);
+  background: var(--primary-hover);
 }
 
 .mu-editor__btn--danger {
@@ -3311,13 +3311,13 @@
 /* Keyboard focus for buttons and tabs. */
 button:focus-visible,
 [role='tab']:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.55);
+  outline: 2px solid var(--focus-border);
   outline-offset: 2px;
 }
 
 /* Dark scrollbars to match the theme. */
 * {
-  scrollbar-color: #44403c transparent;
+  scrollbar-color: var(--scrollbar) transparent;
 }
 
 /* ---------- Image export ---------- */
@@ -3408,7 +3408,7 @@ button:focus-visible,
   font-size: 0.82rem;
   font-weight: 600;
   color: var(--text-soft);
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--control-bg);
   border: 1px solid var(--border-strong);
   cursor: pointer;
 }
@@ -3431,7 +3431,7 @@ button:focus-visible,
 }
 
 .export-dialog__seg-btn.is-active small {
-  color: rgba(28, 25, 23, 0.7);
+  color: color-mix(in srgb, var(--primary-fg) 70%, transparent);
 }
 
 .export-dialog__range {
@@ -3475,4 +3475,172 @@ button:focus-visible,
 .log-board--compact .log-actions__counter {
   margin: 3px 0;
   padding: 4px 7px;
+}
+
+/* ---------- Top leaders strip (opdecks-style pills) ---------- */
+
+.top-leaders {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.top-leaders__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.top-leaders__title {
+  margin: 0;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.top-leaders__meta,
+.top-leaders__hint {
+  margin: 0;
+  font-size: 0.72rem;
+  color: rgba(var(--ink-rgb), 0.45);
+}
+
+.top-leaders__meta a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.top-leaders__meta a:hover {
+  color: var(--text);
+}
+
+/* Wrapping pills; collapsed shows the top 10. */
+.top-leaders__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.top-leaders__pill,
+.top-leaders__more {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 12px 0 5px;
+  font: inherit;
+  font-size: 0.8rem;
+  color: var(--text);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.top-leaders__pill:hover:not(:disabled) {
+  background: var(--bg-surface);
+  border-color: var(--focus-border);
+}
+
+.top-leaders__pill:disabled {
+  cursor: default;
+}
+
+.top-leaders__pill:disabled:not(.is-added) {
+  opacity: 0.55;
+}
+
+.top-leaders__pill.is-added {
+  opacity: 0.45;
+}
+
+.top-leaders__rank {
+  min-width: 1.1em;
+  padding-left: 4px;
+  font-size: 0.66rem;
+  color: rgba(var(--ink-rgb), 0.4);
+  text-align: right;
+}
+
+/* Card art cropped to the character, inside a deck-color ring. */
+.top-leaders__avatar {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--ring);
+  flex: 0 0 auto;
+}
+
+.top-leaders__avatar::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  background-color: var(--bg-surface);
+  background-image: var(--art);
+  background-size: 210% auto;
+  background-position: 50% 16%;
+  border: 1px solid var(--bg-deep);
+}
+
+.top-leaders__name {
+  font-weight: 600;
+}
+
+.top-leaders__share {
+  font-size: 0.74rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.top-leaders__check {
+  font-size: 0.74rem;
+  color: var(--ok);
+}
+
+.top-leaders__more {
+  padding: 0 14px;
+  color: var(--muted);
+  background: transparent;
+  border-style: dashed;
+}
+
+.top-leaders__more:hover {
+  color: var(--text);
+}
+
+.top-leaders__colors {
+  margin-right: -3px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* ---------- Theme hooks ---------- */
+
+/* Display face for titles; themes set --font-display / --display-transform. */
+.app-toolbar__title,
+.log-board__title,
+.log-board__vs,
+.log-axis__num,
+.mu-guide-board__title,
+.mu-guide-board__vs-name,
+.mu-guide-editor__vs,
+.mu-editor__h,
+.mu-editor__deck legend,
+.mu-editor__turn-badge,
+.mu-import__title,
+.replay-mat__title,
+.replay-field__name,
+.replay-log__title {
+  font-family: var(--font-display);
+  text-transform: var(--display-transform);
 }

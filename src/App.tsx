@@ -6,6 +6,7 @@ import { ImportCombatLogButton } from './editor/ImportCombatLog'
 import { MyReportsModal } from './editor/MyReportsModal'
 import { SignInModal } from './editor/SignInModal'
 import { SupportButton } from './editor/SupportButton'
+import { ThemePicker } from './theme/ThemePicker'
 import { editorToMatchupCurve } from './editor/toCurve'
 import { MuGuideBoard } from './guide/MuGuideBoard'
 import { MuGuideEditor } from './guide/MuGuideEditor'
@@ -219,6 +220,7 @@ function App() {
                 Sign in
               </button>
             )}
+            <ThemePicker />
             <SupportButton />
           </div>
         </div>

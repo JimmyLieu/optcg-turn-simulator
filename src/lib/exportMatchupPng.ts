@@ -1,7 +1,10 @@
 import { toCanvas } from 'html-to-image'
 
-/** Matches :root --bg-deep so letterboxing matches the app. */
-const EXPORT_BG = '#0c0a09'
+/** Page background of the active theme (--bg-deep), so exports match what's on screen. */
+function exportBackground(): string {
+  const v = getComputedStyle(document.documentElement).getPropertyValue('--bg-deep').trim()
+  return v || '#0c0a09'
+}
 
 /** Preferred export sharpness (2× device pixels). */
 const MAX_PIXEL_RATIO = 2
@@ -64,7 +67,7 @@ async function renderToCanvas(
     pixelRatio: pixelRatio ?? pixelRatioFor(width, height),
     // Card images are same-origin (see optcgImageProxy), so cached copies don't taint the canvas.
     cacheBust: false,
-    backgroundColor: EXPORT_BG,
+    backgroundColor: exportBackground(),
   }
 
   const board = await toCanvas(element, opts)
@@ -76,7 +79,7 @@ async function renderToCanvas(
   canvas.height = board.height + foot.height
   const ctx = canvas.getContext('2d')
   if (!ctx) return board
-  ctx.fillStyle = EXPORT_BG
+  ctx.fillStyle = exportBackground()
   ctx.fillRect(0, 0, canvas.width, canvas.height)
   ctx.drawImage(board, 0, 0)
   ctx.drawImage(foot, 0, board.height)

@@ -1,7 +1,8 @@
 import { CardPickField } from '../editor/CardPickField'
+import { TopLeadersStrip } from '../components/TopLeadersStrip'
 import type { OptcgCardRow } from '../lib/optcgApi'
 import { metaGameplans } from '../data/metaGameplans'
-import { metaSnapshot } from '../data/metaLeaders'
+import { META_TOP_N, metaSnapshot, type MetaLeaderEntry } from '../data/metaLeaders'
 import { LeaderNameField } from './LeaderNameField'
 import {
   createEmptyMatchup,
@@ -57,14 +58,33 @@ export function MuGuideEditor({ value, onChange }: Props) {
     })
   }
 
+  const addMetaLeader = (leader: MetaLeaderEntry) => {
+    if (!value.myLeaderId) return
+    const gameplans = metaGameplans[value.myLeaderId.toUpperCase()] ?? {}
+    onChange({
+      ...value,
+      matchups: [
+        ...value.matchups,
+        {
+          id: createMatchupId(),
+          vsLeaderId: leader.leaderCardId,
+          vsLeaderName: leader.name,
+          keyCardIds: [],
+          gameplan: gameplans[leader.leaderCardId] ?? '',
+          metaSharePct: leader.metaSharePct,
+        },
+      ],
+    })
+  }
+
   const loadThisWeeksMeta = () => {
     if (!value.myLeaderId) return
     if (value.matchups.length > 0) {
-      const ok = window.confirm('Replace your current matchups with this week\'s top 5 meta leaders?')
+      const ok = window.confirm(`Replace your current matchups with this week's top ${META_TOP_N} meta leaders?`)
       if (!ok) return
     }
     const gameplans = metaGameplans[value.myLeaderId.toUpperCase()] ?? {}
-    const matchups: MuGuideMatchup[] = metaSnapshot.leaders.map((leader) => ({
+    const matchups: MuGuideMatchup[] = metaSnapshot.leaders.slice(0, META_TOP_N).map((leader) => ({
       id: createMatchupId(),
       vsLeaderId: leader.leaderCardId,
       vsLeaderName: leader.name,
@@ -108,6 +128,17 @@ export function MuGuideEditor({ value, onChange }: Props) {
         />
       </section>
 
+      <TopLeadersStrip
+        onPick={addMetaLeader}
+        addedIds={[value.myLeaderId, ...value.matchups.map((m) => m.vsLeaderId)].filter(Boolean)}
+        disabled={!value.myLeaderId}
+        hint={
+          value.myLeaderId
+            ? 'Click a leader to add it as a matchup.'
+            : 'Pick your leader above, then click a leader to add it as a matchup.'
+        }
+      />
+
       <section className="mu-editor__section">
         <div className="mu-guide-editor__section-head">
           <h2 className="mu-editor__h">Matchups</h2>
@@ -137,7 +168,7 @@ export function MuGuideEditor({ value, onChange }: Props) {
         ) : null}
         {value.myLeaderId ? (
           <p className="mu-editor__hint">
-            Seeds this week's top 5 leaders (as of {metaSnapshot.asOf}). Gameplans are
+            Seeds this week's top {META_TOP_N} leaders (as of {metaSnapshot.asOf}). Gameplans are
             AI-drafted — check and edit them.
           </p>
         ) : null}
