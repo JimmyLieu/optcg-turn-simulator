@@ -834,3 +834,186 @@
   border: 2px solid #111;
   background: #fff;
 }
+
+/* =====================================================================
+   PHONES — compact toolbar + per-theme scaling (all themes)
+   ===================================================================== */
+@media (max-width: 720px) {
+  :root[data-theme='arcade'] {
+    font-size: 16px;
+  }
+
+  :root[data-theme='manga'],
+  :root[data-theme='glass'] {
+    font-size: 14px;
+  }
+
+  .app-toolbar {
+    gap: 10px;
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+  }
+
+  /* Feature nav: one full-width bar. */
+  .app-toolbar__row--nav {
+    gap: 8px;
+  }
+
+  .app-toolbar__features {
+    width: 100%;
+  }
+
+  .app-toolbar__feature {
+    flex: 1 1 0;
+    justify-content: center;
+    padding: 7px 6px;
+    font-size: 0.78rem;
+    white-space: nowrap;
+  }
+
+  .app-toolbar__feature .app-toolbar__beta {
+    display: none;
+  }
+
+  /* Sign in / Theme / Support: small, on one line. */
+  .app-toolbar__account {
+    width: 100%;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .app-toolbar__account .app-toolbar__reset,
+  .app-toolbar__account .app-toolbar__support {
+    padding: 6px 10px;
+    font-size: 0.76rem;
+  }
+
+  .app-toolbar__account-label {
+    max-width: 9rem;
+  }
+
+  /* Page actions: one swipeable row instead of 3–4 wrapped rows. */
+  .app-toolbar__actions {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 6px;
+    padding: 2px 6px 7px 0;
+    scrollbar-width: none;
+  }
+
+  .app-toolbar__actions::-webkit-scrollbar {
+    display: none;
+  }
+
+  .app-toolbar__actions > * {
+    flex: 0 0 auto;
+  }
+
+  .app-toolbar__actions .app-toolbar__reset,
+  .app-toolbar__actions .app-toolbar__download,
+  .app-toolbar__tab {
+    padding: 7px 11px;
+    font-size: 0.78rem;
+    white-space: nowrap;
+  }
+
+  /* Replay speed toggles: thumb-sized. */
+  .replay-scrubber__speed {
+    min-width: 40px;
+    min-height: 34px;
+  }
+
+  /* Theme menu: full-width sheet under the toolbar (was clipped off-screen). */
+  .theme-picker {
+    position: static;
+  }
+
+  .theme-picker__menu {
+    position: fixed;
+    top: 110px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+  }
+
+  [data-theme='glass'] .theme-picker__menu {
+    background: rgba(36, 36, 44, 0.96);
+  }
+
+  /* Top leaders: shorter tiles; list drops the bar so names fit. */
+  [data-strip='tiles'] .top-leaders__row {
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 8px;
+  }
+
+  [data-strip='tiles'] .top-leaders__avatar {
+    height: 74px;
+  }
+
+  [data-strip='list'] .top-leaders__pill {
+    grid-template-columns: 1.3em 32px minmax(0, 1fr) 3em 1em;
+    grid-template-areas: 'rank avatar name share check';
+    gap: 10px;
+  }
+
+  [data-strip='list'] .top-leaders__bar {
+    display: none;
+  }
+
+  /* Arcade: smaller pixel titles. */
+  [data-theme='arcade'] .app-toolbar__title {
+    font-size: 0.95rem;
+  }
+
+  [data-theme='arcade'] .log-board__title,
+  [data-theme='arcade'] .mu-guide-board__title,
+  [data-theme='arcade'] .replay-mat__title {
+    font-size: 0.85rem;
+  }
+
+  /* Manga: lighter outlines so small titles stay readable. */
+  [data-theme='manga'] .app-toolbar__title,
+  [data-theme='manga'] .log-board__title,
+  [data-theme='manga'] .mu-guide-board__title,
+  [data-theme='manga'] .replay-mat__title {
+    -webkit-text-stroke: 0.6px #111;
+    text-shadow: 2px 2px 0 var(--accent);
+  }
+
+  [data-theme='manga'] .app-toolbar__title {
+    font-size: 1.9rem;
+  }
+
+  [data-theme='manga'] .mu-guide-board__title,
+  [data-theme='manga'] .replay-mat__title {
+    font-size: 1.4rem;
+    color: #111;
+    -webkit-text-stroke: 0;
+  }
+
+  [data-theme='manga'] .app-toolbar__feature {
+    font-size: 0.95rem;
+    box-shadow: 2px 2px 0 #111;
+  }
+
+  [data-theme='manga'] .app-toolbar__reset,
+  [data-theme='manga'] .mu-editor__btn,
+  [data-theme='manga'] .app-toolbar__download,
+  [data-theme='manga'] .app-toolbar__support,
+  [data-theme='manga'] .app-toolbar__tabs {
+    box-shadow: 2px 2px 0 #111;
+  }
+
+  [data-theme='glass'] .app-toolbar__title {
+    font-size: 1.7rem;
+  }
+}
+
+/* Touch screens: no sticky hover glow on the last-tapped tile. */
+@media (hover: none) {
+  [data-theme='arcade'][data-strip='tiles'] .top-leaders__pill:not(:first-child):hover {
+    border-color: #3a2a66;
+    box-shadow: none;
+  }
+}

@@ -20,6 +20,8 @@ export function CardPickField({ cardId, onCardIdChange, fieldId, titleHint }: Pr
   const [results, setResults] = useState<OptcgCardRow[]>([])
   const [searching, setSearching] = useState(false)
   const [listOpen, setListOpen] = useState(false)
+  /** Name of the card last picked/resolved, so its own follow-up search doesn't reopen the list. */
+  const pickedNameRef = useRef('')
   const [lookupError, setLookupError] = useState<string | null>(null)
 
   const searchWrapRef = useRef<HTMLDivElement>(null)
@@ -40,7 +42,10 @@ export function CardPickField({ cardId, onCardIdChange, fieldId, titleHint }: Pr
     const t = window.setTimeout(() => {
       fetchCardBySetId(raw.toUpperCase()).then((row) => {
         if (cancelled) return
-        if (row) setNameQuery(row.card_name)
+        if (row) {
+          pickedNameRef.current = row.card_name
+          setNameQuery(row.card_name)
+        }
         else if (titleHint) setNameQuery(titleHint)
       })
     }, 450)
@@ -62,7 +67,13 @@ export function CardPickField({ cardId, onCardIdChange, fieldId, titleHint }: Pr
       if (cancelled) return
       setResults(rows)
       setSearching(false)
-      setListOpen(rows.length > 0)
+      // Only pop the list open for the field being typed in (not when a name is set programmatically).
+      setListOpen(
+        rows.length > 0 &&
+        !!searchWrapRef.current?.contains(document.activeElement) &&
+        // Don't reopen for the search triggered by picking a result (query = picked name).
+        debouncedQuery.toLowerCase() !== pickedNameRef.current.toLowerCase(),
+      )
     })
     return () => {
       cancelled = true
@@ -81,6 +92,7 @@ export function CardPickField({ cardId, onCardIdChange, fieldId, titleHint }: Pr
     (row: OptcgCardRow) => {
       setLookupError(null)
       onCardIdChange(row.card_set_id)
+      pickedNameRef.current = row.card_name
       setNameQuery(row.card_name)
       setListOpen(false)
     },

@@ -27,6 +27,8 @@ export function LeaderDeckField({ label, deck, onChange }: Props) {
   const [listOpen, setListOpen] = useState(false)
 
   const searchWrapRef = useRef<HTMLDivElement>(null)
+  /** Name of the leader last picked, so its own follow-up search doesn't reopen the list. */
+  const pickedNameRef = useRef('')
 
   useEffect(() => {
     const t = window.setTimeout(() => setDebouncedQuery(nameQuery.trim()), DEBOUNCE_MS)
@@ -49,7 +51,13 @@ export function LeaderDeckField({ label, deck, onChange }: Props) {
       if (cancelled) return
       setResults(rows)
       setSearching(false)
-      setListOpen(rows.length > 0)
+      // Only pop the list open for the field being typed in (not when a name is set programmatically).
+      setListOpen(
+        rows.length > 0 &&
+        !!searchWrapRef.current?.contains(document.activeElement) &&
+        // Don't reopen for the search triggered by picking a result (query = picked name).
+        debouncedQuery.toLowerCase() !== pickedNameRef.current.toLowerCase(),
+      )
     })
     return () => {
       cancelled = true
@@ -76,6 +84,7 @@ export function LeaderDeckField({ label, deck, onChange }: Props) {
         name: row.card_name,
         colors: apiCardColorToDeckColors(row.card_color ?? 'Red'),
       })
+      pickedNameRef.current = row.card_name
       setNameQuery(row.card_name)
       setListOpen(false)
     },

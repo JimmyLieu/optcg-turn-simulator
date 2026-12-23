@@ -20,6 +20,8 @@ import { useAuth, signOut } from './hooks/useAuth'
 import { insertMatchupReport, updateMatchupReport } from './lib/matchupReports'
 import { isSupabaseConfigured } from './lib/supabaseClient'
 import './App.css'
+// Theme skins load after App.css so equal-specificity overrides (e.g. mobile rules) win.
+import './theme/themes.css'
 
 type Feature = 'curve' | 'guide' | 'replay'
 type Tab = 'edit' | 'preview'

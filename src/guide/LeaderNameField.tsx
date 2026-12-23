@@ -33,6 +33,8 @@ export function LeaderNameField({
   const [searching, setSearching] = useState(false)
   const [listOpen, setListOpen] = useState(false)
   const searchWrapRef = useRef<HTMLDivElement>(null)
+  /** Name of the leader last picked, so its own follow-up search doesn't reopen the list. */
+  const pickedNameRef = useRef('')
   const exclude = new Set(excludeIds.map((id) => id.trim().toUpperCase()).filter(Boolean))
 
   useEffect(() => {
@@ -57,7 +59,13 @@ export function LeaderNameField({
       const filtered = rows.filter((r) => !exclude.has(r.card_set_id.toUpperCase()))
       setResults(filtered)
       setSearching(false)
-      setListOpen(filtered.length > 0)
+      // Only pop the list open for the field being typed in (not when a name is set programmatically).
+      setListOpen(
+        filtered.length > 0 &&
+        !!searchWrapRef.current?.contains(document.activeElement) &&
+        // Don't reopen for the search triggered by picking a result (query = picked name).
+        debouncedQuery.toLowerCase() !== pickedNameRef.current.toLowerCase(),
+      )
     })
     return () => {
       cancelled = true
@@ -114,6 +122,7 @@ export function LeaderNameField({
                     row={row}
                     onSelect={() => {
                       onPick(row)
+                      pickedNameRef.current = row.card_name
                       setNameQuery(row.card_name)
                       setListOpen(false)
                     }}
